@@ -59,6 +59,14 @@ behave as they did on the real machine.
 ## Build & run
 
 ```sh
+make          # both versions (-O2, with debug symbols)
+make mini     # smaller binaries (-Os -flto -s, ~40% smaller)
+make clean
+```
+
+Or build manually:
+
+```sh
 # plain TUI version (ncurses only)
 gcc -O2 -o star_trek-tui star_trek-tui.c -lncurses
 ./star_trek-tui
@@ -68,12 +76,11 @@ gcc -O2 -o star_trek-gfx star_trek-gfx.c -lncurses -lpthread
 ./star_trek-gfx
 ```
 
-For smaller binaries add `-Os -flto -s` (size-optimised, link-time optimised,
-stripped — about 40% smaller). Note on size: a minimal dynamically-linked C
-executable costs ~14 KB on a typical toolchain before any game code (ELF +
-dynamic-linking tables), so the binaries cannot approach the 16 KB ROM's size
-— the ROM is a bare cartridge image with no OS overhead. The game's actual
-code+data is ~7 KB (tui) / ~11 KB (gfx).
+Note on size: a minimal dynamically-linked C executable costs ~14 KB on a
+typical toolchain before any game code (ELF + dynamic-linking tables), so the
+binaries cannot approach the 16 KB ROM's size — the ROM is a bare cartridge
+image with no OS overhead. The game's actual code+data is ~7 KB (tui) /
+~11 KB (gfx); `make mini` removes everything removable.
 
 Requirements: `ncurses` headers. The gfx version also uses `pthread` and streams
 audio to `aplay` (ALSA utilities). If you have no audio device, run the gfx
@@ -114,6 +121,7 @@ Game over when the Enterprise is destroyed or all starbases are lost.
 | `star_trek-gfx.c` | enhanced graphics + sound version |
 | `tools/dis6502.py` | 6502 disassembler + string finder written for this project |
 | `tools/rdis.py` | recursive-descent disassembler (builds the code map) |
+| `Makefile` | build (`make` / `make mini` / `make clean`) |
 
 Binaries are not committed (build them as shown above). The ROM image and the
 disassembly output (`disasm.txt`, `code.txt`) are **deliberately not part of

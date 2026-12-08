@@ -2,9 +2,6 @@
 star_trek-tui
 star_trek-gfx
 
-# Local build helper — not distributed.
-Makefile
-
 # Copyrighted analysis artifacts — intentionally NOT distributed.
 # Supply your own cartridge dump if you want to reproduce the analysis.
 rom.bin
