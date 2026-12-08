@@ -887,20 +887,31 @@ int main(void) {
 
         if (game_over == 2) break;          /* quit with q: leave at once */
 
-        /* final screen: score + replay question */
+        /* final screen: reason + score + replay question.
+         * Only Y/R (repeat) and Q (quit) are accepted; flushinp() drops any
+         * gameplay keys buffered before the prompt appeared. */
         draw();
         move(ROW_MSG + 2, 0);
         attron(AT_WHT);
-        printw(" FINAL SCORE %d    SECTORS REACHED %d", score, sector);
+        printw(" %-30s", msg);
         attroff(AT_WHT);
         move(ROW_MSG + 3, 0);
+        attron(AT_WHT);
+        printw(" FINAL SCORE %d    SECTORS REACHED %d", score, sector);
+        attroff(AT_WHT);
+        move(ROW_MSG + 4, 0);
         attron(AT_YEL);
-        printw(" PLAY AGAIN? (y/n, q quits) ");
+        printw(" REPEAT? (y/r)   QUIT? (q)");
         attroff(AT_YEL);
         refresh();
+        flushinp();
         nodelay(stdscr, FALSE);
-        int c = getch();
-        again = (c == 'y' || c == 'Y');   /* q (or anything else) = no, quit */
+        for (;;) {
+            int c = getch();
+            if (c == 'y' || c == 'Y' || c == 'r' || c == 'R') { again = 1; break; }
+            if (c == 'q' || c == 'Q') { again = 0; break; }
+            /* anything else: ignore, keep waiting */
+        }
         if (again) { init_game(); nodelay(stdscr, TRUE); }
     }
 
