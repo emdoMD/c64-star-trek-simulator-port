@@ -367,8 +367,6 @@ static int quit_ask;     /* 'q' during play: confirm before quitting */
 static int spawn_timer;
 static char msg[80];
 
-static const int base_pos[MAX_BASES][2] = { { 6, 5 }, { GW-7, GH/2 }, { 6, GH-6 } };
-
 /* fixed starfield scattered across the scanner */
 #define N_STARS 50
 typedef struct { short x, y; int attr; } Star;
@@ -400,6 +398,50 @@ static void add_fx(int x, int y, uint32_t glyph, int attr, int frames) {
 /* Setup                                                               */
 /* ------------------------------------------------------------------ */
 
+/* Random starbase placement.  Constraints: every base at least 1/4 of the
+ * screen away from any edge, and the bases at least 1/3 of the screen
+ * (width) apart from each other.  On this wide, flat scanner the two can be
+ * incompatible, so the separation is relaxed step by step until a placement
+ * fits; the 1/4 edge margin is always kept.  Bases 1 and 2 are chosen by
+ * reservoir sampling, so every valid cell stays equally likely. */
+static void place_bases(void) {
+    int minx = GW / 4, maxx = GW - GW / 4 - 1;
+    int miny = GH / 4, maxy = GH - GH / 4 - 1;
+    int w = maxx - minx + 1, h = maxy - miny + 1;
+
+    for (int sep = GW / 3; sep >= 6; sep--) {
+        for (int attempt = 0; attempt < 200; attempt++) {
+            int bx[MAX_BASES], by[MAX_BASES];
+            int n = 0, ok = 1;
+            while (n < MAX_BASES && ok) {
+                if (n == 0) {
+                    bx[0] = minx + rnd(w);
+                    by[0] = miny + rnd(h);
+                    n++;
+                    continue;
+                }
+                int found = 0, count = 0;
+                for (int y = miny; y <= maxy; y++) {
+                    for (int x = minx; x <= maxx; x++) {
+                        int fits = 1;
+                        for (int j = 0; j < n; j++) {
+                            int dx = x - bx[j], dy = y - by[j];
+                            if (dx*dx + dy*dy < sep*sep) { fits = 0; break; }
+                        }
+                        if (fits && rnd(++count) == 0) { bx[n] = x; by[n] = y; found = 1; }
+                    }
+                }
+                if (found) n++;
+                else       ok = 0;
+            }
+            if (ok) {
+                for (int i = 0; i < MAX_BASES; i++) { bases[i].x = bx[i]; bases[i].y = by[i]; }
+                return;
+            }
+        }
+    }
+}
+
 static void init_game(void) {
     memset(enemies, 0, sizeof enemies);
     memset(torps,   0, sizeof torps);
@@ -407,8 +449,6 @@ static void init_game(void) {
     memset(fx,      0, sizeof fx);
     for (int i = 0; i < MAX_BASES; i++) {
         bases[i].active = 1;
-        bases[i].x = base_pos[i][0];
-        bases[i].y = base_pos[i][1];
         bases[i].hp = 4;
     }
     P.x = GW/2; P.y = GH/2;
@@ -424,6 +464,7 @@ static void init_game(void) {
         stars[i].y = rnd(GH);
         stars[i].attr = rnd(2) ? AT_STL : AT_DIM;
     }
+    place_bases();
 }
 
 static void spawn_enemy(void) {
