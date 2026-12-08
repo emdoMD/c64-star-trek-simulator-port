@@ -1,0 +1,16 @@
+# Build output — not distributed.
+star_trek-tui
+star_trek-gfx
+
+# Local build helper — not distributed.
+Makefile
+
+# Copyrighted analysis artifacts — intentionally NOT distributed.
+# Supply your own cartridge dump if you want to reproduce the analysis.
+rom.bin
+*.80
+startrek.zip
+disasm.txt
+code.txt
+tools/
+__pycache__/
