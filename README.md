@@ -94,18 +94,24 @@ version with `ST_NOAUDIO=1` to skip sound entirely.
 | `space` | phasers — instant, short range, one target, unlimited |
 | `t` | photon torpedo — projectile, limited, powerful |
 | `w` | warp burst — fast move, limited |
+| `p` | pause / unpause — everything freezes |
 | `m` | mute / unmute sound *(gfx version only)* |
-| `q` | quit |
+| `q` | quit — asks `QUIT? (Y/N)` first, so an accidental press can't end a run |
 
 Dock (move onto) a starbase to restore shields / torpedoes / warp power.
-Game over when the Enterprise is destroyed or all starbases are lost.
+The three starbases are placed at random each game (kept ≥ 1/4 of the screen
+from the edges and well apart from each other). Game over when the Enterprise
+is destroyed or all starbases are lost; the end screen then shows the reason
+and final score and asks `REPEAT? (y/r)  QUIT? (q)` — only those keys are
+accepted, so stray gameplay presses can't dismiss it. Both versions also show
+an on-screen legend mapping every scanner symbol to its name and point value.
 
 ## The gfx version's upgrades
 
 - **Graphics:** Unicode glyphs (▲▼◀▶ ship, ⬢ starbase, ◉ saucer, ● meteor,
-  ✦ Nomad), a box-drawing framed tactical display, a colour palette, block-
-  character supply gauges, phaser-beam and explosion animations, and blinking
-  damage warnings.
+  ✦ Nomad), a box-drawing framed tactical display, a dim starfield, a colour
+  palette (C64 VIC-II hues in 256-colour terminals), block-character supply
+  gauges, phaser-beam and explosion animations, and blinking damage warnings.
 - **Sound:** a small SID-style audio engine. Square / noise / sweep voices are
   synthesised in real time by a background thread and streamed as raw PCM to
   `aplay`. This mirrors the C64's MOS 6581 SID chip — fitting, since the
@@ -160,3 +166,5 @@ python3 tools/rdis.py rom.bin 0x0 0x497 0x7F3  # code map from reset/IRQ/NMI
   recoverable without running it.
 - The first-person "forward viewer" of the original is not rendered; the
   scanner view carries the gameplay.
+- Starbase positions are randomised each game (spread out, away from the
+  edges) — a modern convenience, not a ROM behaviour.
