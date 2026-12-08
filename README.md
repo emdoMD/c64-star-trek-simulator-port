@@ -112,16 +112,18 @@ Game over when the Enterprise is destroyed or all starbases are lost.
 |---|---|
 | `star_trek-tui.c` | plain terminal version |
 | `star_trek-gfx.c` | enhanced graphics + sound version |
+| `tools/dis6502.py` | 6502 disassembler + string finder written for this project |
+| `tools/rdis.py` | recursive-descent disassembler (builds the code map) |
 
-Binaries are not committed (build them as shown above). The ROM image, the
-disassembly output (`disasm.txt`, `code.txt`) and the analysis tools are
-**deliberately not part of this repository** — they are copyrighted/derivative
-artifacts of the cartridge. They are kept locally (see `.gitignore`).
+Binaries are not committed (build them as shown above). The ROM image and the
+disassembly output (`disasm.txt`, `code.txt`) are **deliberately not part of
+this repository** — they are copyrighted/derivative artifacts of the cartridge.
+They are kept locally (see `.gitignore`).
 
-## Reproducing the analysis (local only)
+## Reproducing the analysis
 
-With your own cartridge dump and the locally-kept analysis tools
-(`tools/dis6502.py`, `tools/rdis.py`):
+The analysis tools (`tools/dis6502.py`, `tools/rdis.py`) are included; the ROM
+is not. With your own cartridge dump:
 
 ```sh
 python3 tools/dis6502.py rom.bin --strings     # find text/data

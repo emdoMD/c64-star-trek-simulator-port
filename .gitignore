@@ -12,5 +12,6 @@ rom.bin
 startrek.zip
 disasm.txt
 code.txt
-tools/
+
+# Python artifacts
 __pycache__/
